@@ -1,0 +1,147 @@
+import { CANDIDATE_STATUSES } from "@/lib/domain";
+import type { Tables, TablesUpdate } from "@/lib/database.types";
+import { getSupabaseClient } from "@/lib/supabase";
+import type { FieldRule } from "@/lib/validation";
+
+export type CandidateProfile = Tables<"candidate_profiles">;
+export type CandidateReferral = Pick<Tables<"candidate_referrals">, "id" | "status" | "created_at">;
+
+/** The candidate_profiles columns a seeker fills in; completion is counted from these only. */
+export const PROFILE_FIELDS = [
+  "birth_date",
+  "governorate",
+  "city",
+  "education",
+  "specialization",
+  "experience",
+  "skills",
+  "desired_field",
+  "desired_location",
+  "bio",
+] as const satisfies readonly (keyof CandidateProfile)[];
+
+function isFilled(value: string | string[] | null) {
+  if (value === null) return false;
+  return typeof value === "string" ? value.trim().length > 0 : value.some((item) => item.trim());
+}
+
+/** Share of the real profile fields that hold a value. Nothing is estimated. */
+export function profileCompletion(profile: CandidateProfile) {
+  const filled = PROFILE_FIELDS.filter((field) => isFilled(profile[field])).length;
+  const total = PROFILE_FIELDS.length;
+  return { filled, total, percent: Math.round((filled / total) * 100) };
+}
+
+/** Arabic label for a stored status id; an id the app does not know is shown as stored. */
+export function statusLabel(status: string) {
+  return CANDIDATE_STATUSES.find((item) => item.id === status)?.label ?? status;
+}
+
+export function formatDate(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat("ar", { dateStyle: "long" }).format(date);
+}
+
+const PROFILE_COLUMNS =
+  "user_id, birth_date, governorate, city, education, specialization, experience, skills, desired_field, desired_location, bio, updated_at";
+
+/** Read-only: returns the signed-in seeker's row, or null when none exists. Never inserts. */
+export async function fetchCandidateProfile(userId: string): Promise<CandidateProfile | null> {
+  const { data, error } = await getSupabaseClient()
+    .from("candidate_profiles")
+    .select(PROFILE_COLUMNS)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+/** Read-only: referrals of the signed-in seeker, newest first. */
+export async function fetchCandidateReferrals(userId: string): Promise<CandidateReferral[]> {
+  const { data, error } = await getSupabaseClient()
+    .from("candidate_referrals")
+    .select("id, status, created_at")
+    .eq("candidate_id", userId)
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(50);
+  if (error) throw error;
+  return data;
+}
+
+/** The editable candidate_profiles columns as form text. `user_id` and `updated_at` are never typed in. */
+export type ProfileFormValues = Record<(typeof PROFILE_FIELDS)[number], string>;
+
+/** Same required fields and limits as the seeker registration form. */
+export const PROFILE_FORM_RULES: Partial<Record<keyof ProfileFormValues, FieldRule>> = {
+  birth_date: { required: true, kind: "birthDate" },
+  governorate: { required: true },
+  city: { required: true, maxLength: 80 },
+  education: { required: true },
+  specialization: { maxLength: 120 },
+  experience: { required: true },
+  skills: { required: true, maxLength: 600 },
+  desired_field: { required: true, maxLength: 300 },
+  desired_location: { maxLength: 120 },
+  bio: { maxLength: 1000 },
+};
+
+export function parseSkills(value: string) {
+  const items = value.split(/[,،؛;\n]/).map((item) => item.trim());
+  return [...new Set(items.filter(Boolean))];
+}
+
+/** Saved row to form text; skills become one comma-separated line. */
+export function profileToForm(profile: CandidateProfile): ProfileFormValues {
+  return {
+    birth_date: profile.birth_date ?? "",
+    governorate: profile.governorate ?? "",
+    city: profile.city ?? "",
+    education: profile.education ?? "",
+    specialization: profile.specialization ?? "",
+    experience: profile.experience ?? "",
+    skills: parseSkills((profile.skills ?? []).join("،")).join("، "),
+    desired_field: profile.desired_field ?? "",
+    desired_location: profile.desired_location ?? "",
+    bio: profile.bio ?? "",
+  };
+}
+
+/** Form text to column values: trimmed, with an empty field stored as null. Never includes user_id. */
+export function formToProfileUpdate(values: ProfileFormValues) {
+  const text = (value: string) => value.trim() || null;
+  const skills = parseSkills(values.skills);
+  return {
+    birth_date: text(values.birth_date),
+    governorate: text(values.governorate),
+    city: text(values.city),
+    education: text(values.education),
+    specialization: text(values.specialization),
+    experience: text(values.experience),
+    skills: skills.length ? skills : null,
+    desired_field: text(values.desired_field),
+    desired_location: text(values.desired_location),
+    bio: text(values.bio),
+  } satisfies TablesUpdate<"candidate_profiles">;
+}
+
+/**
+ * Updates the signed-in seeker's existing row only. It never inserts: when no row matches,
+ * it fails with PROFILE_NOT_FOUND instead of creating a second profile.
+ */
+export async function updateCandidateProfile(
+  userId: string,
+  values: ProfileFormValues,
+): Promise<CandidateProfile> {
+  if (!userId) throw new Error("PROFILE_NOT_FOUND");
+  const { data, error } = await getSupabaseClient()
+    .from("candidate_profiles")
+    .update({ ...formToProfileUpdate(values), updated_at: new Date().toISOString() })
+    .eq("user_id", userId)
+    .select(PROFILE_COLUMNS)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) throw new Error("PROFILE_NOT_FOUND");
+  return data;
+}

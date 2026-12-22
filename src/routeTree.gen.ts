@@ -10,33 +10,270 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as EmployerRouteImport } from './routes/employer'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RegisterRouteImport } from './routes/register'
+import { Route as RequestStaffRouteImport } from './routes/request-staff'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SeekerRouteImport } from './routes/seeker'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminSectionRouteImport } from './routes/admin.$section'
+import { Route as EmployerIndexRouteImport } from './routes/employer.index'
+import { Route as EmployerCandidatesRouteImport } from './routes/employer.candidates'
+import { Route as EmployerRequestsRouteImport } from './routes/employer.requests'
+import { Route as SeekerIndexRouteImport } from './routes/seeker.index'
+import { Route as SeekerProfileRouteImport } from './routes/seeker.profile'
+import { Route as SeekerProfileEditRouteImport } from './routes/seeker.profile_.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmployerRoute = EmployerRouteImport.update({
+  id: '/employer',
+  path: '/employer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RequestStaffRoute = RequestStaffRouteImport.update({
+  id: '/request-staff',
+  path: '/request-staff',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SeekerRoute = SeekerRouteImport.update({
+  id: '/seeker',
+  path: '/seeker',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSectionRoute = AdminSectionRouteImport.update({
+  id: '/$section',
+  path: '/$section',
+  getParentRoute: () => AdminRoute,
+} as any)
+const EmployerIndexRoute = EmployerIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => EmployerRoute,
+} as any)
+const EmployerCandidatesRoute = EmployerCandidatesRouteImport.update({
+  id: '/candidates',
+  path: '/candidates',
+  getParentRoute: () => EmployerRoute,
+} as any)
+const EmployerRequestsRoute = EmployerRequestsRouteImport.update({
+  id: '/requests',
+  path: '/requests',
+  getParentRoute: () => EmployerRoute,
+} as any)
+const SeekerIndexRoute = SeekerIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SeekerRoute,
+} as any)
+const SeekerProfileRoute = SeekerProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => SeekerRoute,
+} as any)
+const SeekerProfileEditRoute = SeekerProfileEditRouteImport.update({
+  id: '/profile_/edit',
+  path: '/profile/edit',
+  getParentRoute: () => SeekerRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/contact': typeof ContactRoute
+  '/employer': typeof EmployerRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
+  '/register': typeof RegisterRoute
+  '/request-staff': typeof RequestStaffRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/seeker': typeof SeekerRouteWithChildren
+  '/terms': typeof TermsRoute
+  '/admin/$section': typeof AdminSectionRoute
+  '/employer/candidates': typeof EmployerCandidatesRoute
+  '/employer/requests': typeof EmployerRequestsRoute
+  '/seeker/profile': typeof SeekerProfileRoute
+  '/admin/': typeof AdminIndexRoute
+  '/employer/': typeof EmployerIndexRoute
+  '/seeker/': typeof SeekerIndexRoute
+  '/seeker/profile/edit': typeof SeekerProfileEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/contact': typeof ContactRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
+  '/register': typeof RegisterRoute
+  '/request-staff': typeof RequestStaffRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/terms': typeof TermsRoute
+  '/admin/$section': typeof AdminSectionRoute
+  '/employer/candidates': typeof EmployerCandidatesRoute
+  '/employer/requests': typeof EmployerRequestsRoute
+  '/seeker/profile': typeof SeekerProfileRoute
+  '/admin': typeof AdminIndexRoute
+  '/employer': typeof EmployerIndexRoute
+  '/seeker': typeof SeekerIndexRoute
+  '/seeker/profile/edit': typeof SeekerProfileEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/contact': typeof ContactRoute
+  '/employer': typeof EmployerRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
+  '/register': typeof RegisterRoute
+  '/request-staff': typeof RequestStaffRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/seeker': typeof SeekerRouteWithChildren
+  '/terms': typeof TermsRoute
+  '/admin/$section': typeof AdminSectionRoute
+  '/employer/candidates': typeof EmployerCandidatesRoute
+  '/employer/requests': typeof EmployerRequestsRoute
+  '/seeker/profile': typeof SeekerProfileRoute
+  '/admin/': typeof AdminIndexRoute
+  '/employer/': typeof EmployerIndexRoute
+  '/seeker/': typeof SeekerIndexRoute
+  '/seeker/profile_/edit': typeof SeekerProfileEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/contact'
+    | '/employer'
+    | '/forgot-password'
+    | '/login'
+    | '/privacy'
+    | '/register'
+    | '/request-staff'
+    | '/reset-password'
+    | '/seeker'
+    | '/terms'
+    | '/admin/$section'
+    | '/employer/candidates'
+    | '/employer/requests'
+    | '/seeker/profile'
+    | '/admin/'
+    | '/employer/'
+    | '/seeker/'
+    | '/seeker/profile/edit'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/contact'
+    | '/forgot-password'
+    | '/login'
+    | '/privacy'
+    | '/register'
+    | '/request-staff'
+    | '/reset-password'
+    | '/terms'
+    | '/admin/$section'
+    | '/employer/candidates'
+    | '/employer/requests'
+    | '/seeker/profile'
+    | '/admin'
+    | '/employer'
+    | '/seeker'
+    | '/seeker/profile/edit'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/contact'
+    | '/employer'
+    | '/forgot-password'
+    | '/login'
+    | '/privacy'
+    | '/register'
+    | '/request-staff'
+    | '/reset-password'
+    | '/seeker'
+    | '/terms'
+    | '/admin/$section'
+    | '/employer/candidates'
+    | '/employer/requests'
+    | '/seeker/profile'
+    | '/admin/'
+    | '/employer/'
+    | '/seeker/'
+    | '/seeker/profile_/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  ContactRoute: typeof ContactRoute
+  EmployerRoute: typeof EmployerRouteWithChildren
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  LoginRoute: typeof LoginRoute
+  PrivacyRoute: typeof PrivacyRoute
+  RegisterRoute: typeof RegisterRoute
+  RequestStaffRoute: typeof RequestStaffRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  SeekerRoute: typeof SeekerRouteWithChildren
+  TermsRoute: typeof TermsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +285,198 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/employer': {
+      id: '/employer'
+      path: '/employer'
+      fullPath: '/employer'
+      preLoaderRoute: typeof EmployerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/request-staff': {
+      id: '/request-staff'
+      path: '/request-staff'
+      fullPath: '/request-staff'
+      preLoaderRoute: typeof RequestStaffRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/seeker': {
+      id: '/seeker'
+      path: '/seeker'
+      fullPath: '/seeker'
+      preLoaderRoute: typeof SeekerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/$section': {
+      id: '/admin/$section'
+      path: '/$section'
+      fullPath: '/admin/$section'
+      preLoaderRoute: typeof AdminSectionRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/employer/': {
+      id: '/employer/'
+      path: '/'
+      fullPath: '/employer/'
+      preLoaderRoute: typeof EmployerIndexRouteImport
+      parentRoute: typeof EmployerRoute
+    }
+    '/employer/candidates': {
+      id: '/employer/candidates'
+      path: '/candidates'
+      fullPath: '/employer/candidates'
+      preLoaderRoute: typeof EmployerCandidatesRouteImport
+      parentRoute: typeof EmployerRoute
+    }
+    '/employer/requests': {
+      id: '/employer/requests'
+      path: '/requests'
+      fullPath: '/employer/requests'
+      preLoaderRoute: typeof EmployerRequestsRouteImport
+      parentRoute: typeof EmployerRoute
+    }
+    '/seeker/': {
+      id: '/seeker/'
+      path: '/'
+      fullPath: '/seeker/'
+      preLoaderRoute: typeof SeekerIndexRouteImport
+      parentRoute: typeof SeekerRoute
+    }
+    '/seeker/profile': {
+      id: '/seeker/profile'
+      path: '/profile'
+      fullPath: '/seeker/profile'
+      preLoaderRoute: typeof SeekerProfileRouteImport
+      parentRoute: typeof SeekerRoute
+    }
+    '/seeker/profile_/edit': {
+      id: '/seeker/profile_/edit'
+      path: '/profile/edit'
+      fullPath: '/seeker/profile/edit'
+      preLoaderRoute: typeof SeekerProfileEditRouteImport
+      parentRoute: typeof SeekerRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminSectionRoute: typeof AdminSectionRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminSectionRoute: AdminSectionRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+interface EmployerRouteChildren {
+  EmployerCandidatesRoute: typeof EmployerCandidatesRoute
+  EmployerRequestsRoute: typeof EmployerRequestsRoute
+  EmployerIndexRoute: typeof EmployerIndexRoute
+}
+
+const EmployerRouteChildren: EmployerRouteChildren = {
+  EmployerCandidatesRoute: EmployerCandidatesRoute,
+  EmployerRequestsRoute: EmployerRequestsRoute,
+  EmployerIndexRoute: EmployerIndexRoute,
+}
+
+const EmployerRouteWithChildren = EmployerRoute._addFileChildren(
+  EmployerRouteChildren,
+)
+
+interface SeekerRouteChildren {
+  SeekerProfileRoute: typeof SeekerProfileRoute
+  SeekerIndexRoute: typeof SeekerIndexRoute
+  SeekerProfileEditRoute: typeof SeekerProfileEditRoute
+}
+
+const SeekerRouteChildren: SeekerRouteChildren = {
+  SeekerProfileRoute: SeekerProfileRoute,
+  SeekerIndexRoute: SeekerIndexRoute,
+  SeekerProfileEditRoute: SeekerProfileEditRoute,
+}
+
+const SeekerRouteWithChildren =
+  SeekerRoute._addFileChildren(SeekerRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
+  ContactRoute: ContactRoute,
+  EmployerRoute: EmployerRouteWithChildren,
+  ForgotPasswordRoute: ForgotPasswordRoute,
+  LoginRoute: LoginRoute,
+  PrivacyRoute: PrivacyRoute,
+  RegisterRoute: RegisterRoute,
+  RequestStaffRoute: RequestStaffRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  SeekerRoute: SeekerRouteWithChildren,
+  TermsRoute: TermsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

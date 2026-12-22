@@ -1,0 +1,92 @@
+{
+  "source": "code-archive",
+  "archive": "project-launchpad-main.zip",
+  "stack": "TanStack Start (Lovable template) + Supabase JS, Arabic RTL",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "src/** routes, components, lib, tests, styles",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "none - build OK, 41 tests pass, 12 pages load on desktop, home checked at phone size"
+    },
+    {
+      "capability": "schema",
+      "source": "src/integrations/supabase/types.ts (profiles, candidate_profiles, employer_profiles, staffing_requests, candidate_referrals) + migration for immutable account_type",
+      "outcome": "preserve on existing Supabase project",
+      "status": "pending",
+      "next_action": "owner confirms: keep the existing Supabase project (source project's recorded decision) or move to Lovable Cloud"
+    },
+    {
+      "capability": "records",
+      "source": "external Supabase project (no export in archive)",
+      "outcome": "preserve on existing Supabase project",
+      "status": "pending",
+      "next_action": "owner confirms: keep the existing Supabase project (source project's recorded decision) or move to Lovable Cloud"
+    },
+    {
+      "capability": "auth identities",
+      "source": "Supabase Auth email+password on the old project",
+      "outcome": "preserve on existing Supabase project",
+      "status": "pending",
+      "next_action": "owner confirms: keep the existing Supabase project (source project's recorded decision) or move to Lovable Cloud"
+    },
+    {
+      "capability": "authorization",
+      "source": "owner-only RLS per auth.uid(); account_type immutable; /admin only on preview hosts",
+      "outcome": "preserve existing policies",
+      "status": "pending",
+      "next_action": "owner confirms: keep the existing Supabase project (source project's recorded decision) or move to Lovable Cloud"
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "none - files stay in device drafts (IndexedDB)",
+      "outcome": "not applicable",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "external providers",
+      "source": "none besides Supabase (WhatsApp/tel links only)",
+      "outcome": "not applicable",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "public endpoints / webhooks / schedules",
+      "source": "none found",
+      "outcome": "not applicable",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "auth callbacks",
+      "source": "/reset-password recovery link",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "owner adds this project's preview address to Redirect URLs in their Supabase dashboard"
+    },
+    {
+      "capability": "secrets",
+      "source": "public URL and publishable key constants in src/lib/supabase.ts; archive .env (unused Lovable Cloud values) not imported",
+      "outcome": "public URL and publishable key of the existing project set in src/lib/supabase.ts",
+      "status": "verified",
+      "next_action": "none - wrong-password sign-in reached the existing project and returned its error"
+    },
+    {
+      "capability": "cutover",
+      "source": "external Cloudflare deployment mentioned in roadmap",
+      "outcome": "owner decision",
+      "status": "pending",
+      "next_action": "do not publish until the owner asks"
+    },
+    {
+      "capability": "verification",
+      "source": "build, tests, routes, sign-up/sign-in",
+      "outcome": "verify",
+      "status": "partial",
+      "next_action": "signed-in flows (sign-up, sign-in, password reset, account area) not exercised; needs a real account"
+    }
+  ],
+  "note": "Carried over from the source project's own ledger; statuses reset where this project has not re-verified them."
+}
