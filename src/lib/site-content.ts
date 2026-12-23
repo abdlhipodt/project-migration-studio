@@ -23,6 +23,10 @@ export const NAV_ITEMS = [
 export const DRAFT_NOTICE =
   "الإرسال لم يُفعَّل بعد: ما تكتبه يُحفظ تلقائيًا كمسودة على هذا الجهاز فقط ولا يصل إلى جسر. المسودة ليست نسخة احتياطية مضمونة، وقد تُفقد إذا مُسحت بيانات المتصفح.";
 
+/** For a stepped form that really sends: the draft exists only until the form is finished. */
+export const SENDING_DRAFT_NOTICE =
+  "ما تكتبه يُحفظ تلقائيًا كمسودة على هذا الجهاز إلى أن تنهي التسجيل. المسودة ليست نسخة احتياطية مضمونة، وقد تُفقد إذا مُسحت بيانات المتصفح.";
+
 /** Shown wherever a form or account screen is not connected to a backend yet. */
 export const NOT_SAVED_NOTICE =
   "هذه الواجهة في مرحلة الإعداد: لم يُفعَّل الحفظ والإرسال بعد، لذلك لن تُحفظ البيانات التي تدخلها ولن تُرسل.";

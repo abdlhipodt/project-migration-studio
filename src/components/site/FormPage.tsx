@@ -11,6 +11,7 @@ export function FormPage({
   intro,
   asideTitle,
   points,
+  notice = DRAFT_NOTICE,
   children,
 }: {
   eyebrow: string;
@@ -18,6 +19,8 @@ export function FormPage({
   intro: string;
   asideTitle: string;
   points: readonly string[];
+  /** Replaces the draft-only notice on a form that really sends. */
+  notice?: string;
   children: ReactNode;
 }) {
   return (
@@ -25,7 +28,7 @@ export function FormPage({
       <PageIntro eyebrow={eyebrow} title={title} intro={intro} />
       <div className={`${container} grid gap-12 pb-20 lg:grid-cols-12 lg:pb-28`}>
         <div className="lg:col-span-7">
-          <Notice className="mb-10">{DRAFT_NOTICE}</Notice>
+          <Notice className="mb-10">{notice}</Notice>
           {children}
         </div>
         <aside className="lg:col-span-4 lg:col-start-9">

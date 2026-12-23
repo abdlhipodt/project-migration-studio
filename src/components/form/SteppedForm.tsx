@@ -42,8 +42,11 @@ type StepControls = {
 type FormOptions<K extends string> = {
   /** Keeps the form as a draft on this device under this id. */
   draftId?: string;
-  /** Sends the finished form. The draft is removed only after this resolves. */
-  submit?: (values: Record<K, string>) => Promise<void>;
+  /**
+   * Sends the finished form. The draft is removed only after this resolves; resolving with
+   * "keep-draft" keeps it, for a send that still waits on the visitor (such as confirming an email).
+   */
+  submit?: (values: Record<K, string>) => Promise<void | "keep-draft">;
 };
 
 /**
@@ -194,9 +197,12 @@ export function useSteppedForm<K extends string>(
     // Keep the newest values on the device before trying to send them.
     persist();
     setSubmitState("sending");
+    let keepDraft = false;
     void submitThenClear(
-      () => submit(values),
-      () => (draftId ? clearDraft(draftId) : Promise.resolve()),
+      async () => {
+        keepDraft = (await submit(values)) === "keep-draft";
+      },
+      () => (draftId && !keepDraft ? clearDraft(draftId) : Promise.resolve()),
     ).then((sent) => {
       if (!sent) {
         setSubmitState("failed");
@@ -281,6 +287,7 @@ export function SteppedForm({
   draftPrompt,
   resumeLabel,
   freshLabel,
+  submitError,
   children,
 }: {
   steps: readonly string[];
@@ -292,6 +299,8 @@ export function SteppedForm({
   draftPrompt: string;
   resumeLabel: string;
   freshLabel: string;
+  /** Specific reason the last send failed; replaces the general message. */
+  submitError?: string | null;
   children: ReactNode;
 }) {
   const { step, done, next, back, restart, top, draftPhase, saveStatus, submitState } = controls;
@@ -361,7 +370,8 @@ export function SteppedForm({
           <div className="mt-6">{children}</div>
           {submitState === "failed" ? (
             <p role="alert" className="mt-8 font-medium text-destructive">
-              تعذر إرسال البيانات. بياناتك ما زالت محفوظة، ويمكنك إعادة المحاولة.
+              {submitError ??
+                "تعذر إرسال البيانات. بياناتك ما زالت محفوظة، ويمكنك إعادة المحاولة."}
             </p>
           ) : null}
           <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-navy/15 pt-6">

@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SeekerRegistrationForm } from "@/components/form/SeekerRegistrationForm";
 import { FormPage } from "@/components/site/FormPage";
 import { pageHead } from "@/lib/seo";
+import { SENDING_DRAFT_NOTICE } from "@/lib/site-content";
 
 export const Route = createFileRoute("/register")({
   head: () =>
@@ -19,6 +20,7 @@ function RegisterPage() {
       eyebrow="للباحثين عن عمل"
       title="سجّل كباحث عن عمل"
       intro="خمس خطوات قصيرة تُنشئ ملفك المهني الخاص، ليتمكن فريق جسر من ترشيحك للفرص التي تناسب مهاراتك وخبراتك."
+      notice={SENDING_DRAFT_NOTICE}
       asideTitle="قبل أن تبدأ"
       points={[
         "التسجيل مجاني تمامًا للباحثين عن عمل.",

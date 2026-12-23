@@ -1,5 +1,11 @@
 import type { User } from "@supabase/supabase-js";
 
+import {
+  formToProfileUpdate,
+  PROFILE_COLUMNS,
+  profileCompletion,
+  readPendingProfile,
+} from "@/lib/seeker-data";
 import { getSupabaseClient } from "@/lib/supabase";
 
 export const ACCOUNT_TYPES = ["job_seeker", "employer"] as const;
@@ -30,17 +36,31 @@ async function ensureRelatedProfile(user: User, accountType: AccountType) {
   const supabase = getSupabaseClient();
 
   if (accountType === "job_seeker") {
+    // Details from the five-step registration wait in sign-up metadata until this first
+    // authenticated visit. They fill a missing or still-empty row once and never replace saved data.
+    const pending = readPendingProfile(user.user_metadata["candidate_profile"]);
+    const details = pending ? formToProfileUpdate(pending) : {};
     const { data, error } = await supabase
       .from("candidate_profiles")
-      .select("user_id")
+      .select(PROFILE_COLUMNS)
       .eq("user_id", user.id)
       .maybeSingle();
     if (error) throw error;
     if (!data) {
       const { error: insertError } = await supabase
         .from("candidate_profiles")
-        .insert({ user_id: user.id });
+        .insert({ user_id: user.id, ...details });
       if (insertError) throw insertError;
+    } else if (pending && profileCompletion(data).filled === 0) {
+      const { error: updateError } = await supabase
+        .from("candidate_profiles")
+        .update({ ...details, updated_at: new Date().toISOString() })
+        .eq("user_id", user.id);
+      if (updateError) throw updateError;
+    }
+    if (pending) {
+      // Best effort: the details are in the table now, so they no longer need to ride in the session.
+      await supabase.auth.updateUser({ data: { candidate_profile: null } }).catch(() => undefined);
     }
     return;
   }

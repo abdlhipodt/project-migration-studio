@@ -1,7 +1,7 @@
 import { CANDIDATE_STATUSES } from "@/lib/domain";
 import type { Tables, TablesUpdate } from "@/lib/database.types";
 import { getSupabaseClient } from "@/lib/supabase";
-import type { FieldRule } from "@/lib/validation";
+import { isValidBirthDate, type FieldRule } from "@/lib/validation";
 
 export type CandidateProfile = Tables<"candidate_profiles">;
 export type CandidateReferral = Pick<Tables<"candidate_referrals">, "id" | "status" | "created_at">;
@@ -43,7 +43,7 @@ export function formatDate(value: string) {
   return new Intl.DateTimeFormat("ar", { dateStyle: "long" }).format(date);
 }
 
-const PROFILE_COLUMNS =
+export const PROFILE_COLUMNS =
   "user_id, birth_date, governorate, city, education, specialization, experience, skills, desired_field, desired_location, bio, updated_at";
 
 /** Read-only: returns the signed-in seeker's row, or null when none exists. Never inserts. */
@@ -144,4 +144,68 @@ export async function updateCandidateProfile(
   if (error) throw error;
   if (!data) throw new Error("PROFILE_NOT_FOUND");
   return data;
+}
+
+/** The registration answers that have a column in candidate_profiles. */
+export type RegistrationProfileInput = Record<
+  | "birthDate"
+  | "governorate"
+  | "city"
+  | "educationLevel"
+  | "specialization"
+  | "experience"
+  | "skills"
+  | "fields"
+  | "workPlace"
+  | "bio",
+  string
+>;
+
+/** Registration answers under their column names. Answers without a column are not included. */
+export function registrationToProfileForm(values: RegistrationProfileInput): ProfileFormValues {
+  return {
+    birth_date: values.birthDate,
+    governorate: values.governorate,
+    city: values.city,
+    education: values.educationLevel,
+    specialization: values.specialization,
+    experience: values.experience,
+    skills: values.skills,
+    desired_field: values.fields,
+    desired_location: values.workPlace,
+    bio: values.bio,
+  };
+}
+
+const PENDING_MAX_LENGTH = 1000;
+
+/**
+ * Reads registration details that waited in sign-up metadata for the first sign-in. The account
+ * owner can write that metadata, so only known text fields are kept, cut to the form's limits.
+ */
+export function readPendingProfile(value: unknown): ProfileFormValues | null {
+  if (typeof value !== "object" || value === null) return null;
+  const source = value as Record<string, unknown>;
+  const result = profileToForm({
+    user_id: "",
+    updated_at: "",
+    birth_date: null,
+    governorate: null,
+    city: null,
+    education: null,
+    specialization: null,
+    experience: null,
+    skills: null,
+    desired_field: null,
+    desired_location: null,
+    bio: null,
+  });
+  for (const field of PROFILE_FIELDS) {
+    const raw = source[field];
+    if (typeof raw !== "string") continue;
+    const limit = PROFILE_FORM_RULES[field]?.maxLength ?? PENDING_MAX_LENGTH;
+    result[field] = raw.trim().slice(0, limit);
+  }
+  if (result.birth_date && !isValidBirthDate(result.birth_date)) result.birth_date = "";
+  return PROFILE_FIELDS.some((field) => result[field]) ? result : null;
 }
