@@ -48,6 +48,21 @@ export const WORK_TYPES = ["دوام كامل", "دوام جزئي", "عقد م�
 export const WORK_PLACES = ["حضوري", "عن بُعد", "مختلط"] as const;
 export const RELOCATION_OPTIONS = ["نعم", "لا", "حسب الفرصة"] as const;
 
+/** Private document kinds. `id` is stored; `upload` names the file rules in file-optimization. */
+export const DOCUMENT_KINDS = [
+  { id: "cv", label: "السيرة الذاتية", upload: "cv", single: true },
+  { id: "certificate", label: "الشهادات العلمية", upload: "certificate", single: false },
+  {
+    id: "training_certificate",
+    label: "شهادات الدورات التدريبية",
+    upload: "certificate",
+    single: false,
+  },
+  { id: "photo", label: "الصورة الشخصية", upload: "avatar", single: true },
+] as const;
+
+export type DocumentKindId = (typeof DOCUMENT_KINDS)[number]["id"];
+
 export const ORGANIZATION_TYPES = [
   "شركة خاصة",
   "جهة حكومية",

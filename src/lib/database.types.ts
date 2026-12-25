@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      candidate_documents: {
+        Row: {
+          candidate_id: string
+          created_at: string
+          file_name: string
+          id: string
+          kind: string
+          mime_type: string
+          size_bytes: number
+          storage_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          candidate_id: string
+          created_at?: string
+          file_name: string
+          id?: string
+          kind: string
+          mime_type: string
+          size_bytes: number
+          storage_path: string
+        }
+        Update: {
+          candidate_id?: string
+          created_at?: string
+          file_name?: string
+          id?: string
+          kind?: string
+          mime_type?: string
+          size_bytes?: number
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "candidate_documents_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       candidate_profiles: {
         Row: {
           bio: string | null
@@ -22,12 +64,17 @@ export type Database = {
           desired_field: string | null
           desired_location: string | null
           education: string | null
+          expected_salary: string | null
           experience: string | null
           governorate: string | null
+          institution: string | null
+          qualification: string | null
           skills: string[] | null
           specialization: string | null
           updated_at: string
           user_id: string
+          willing_to_relocate: string | null
+          work_type: string | null
         }
         ComputedFields: never
         Insert: {
@@ -43,6 +90,11 @@ export type Database = {
           specialization?: string | null
           updated_at?: string
           user_id: string
+          expected_salary?: string | null
+          institution?: string | null
+          qualification?: string | null
+          willing_to_relocate?: string | null
+          work_type?: string | null
         }
         Update: {
           bio?: string | null
@@ -57,6 +109,11 @@ export type Database = {
           specialization?: string | null
           updated_at?: string
           user_id?: string
+          expected_salary?: string | null
+          institution?: string | null
+          qualification?: string | null
+          willing_to_relocate?: string | null
+          work_type?: string | null
         }
         Relationships: [
           {

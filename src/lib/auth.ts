@@ -1,11 +1,12 @@
 import type { User } from "@supabase/supabase-js";
 
 import {
+  fetchCandidateProfile,
   formToProfileUpdate,
-  PROFILE_COLUMNS,
   profileCompletion,
   readPendingProfile,
 } from "@/lib/seeker-data";
+import { getSeekerStorage } from "@/lib/seeker-storage";
 import { getSupabaseClient } from "@/lib/supabase";
 
 export const ACCOUNT_TYPES = ["job_seeker", "employer"] as const;
@@ -39,13 +40,9 @@ async function ensureRelatedProfile(user: User, accountType: AccountType) {
     // Details from the five-step registration wait in sign-up metadata until this first
     // authenticated visit. They fill a missing or still-empty row once and never replace saved data.
     const pending = readPendingProfile(user.user_metadata["candidate_profile"]);
-    const details = pending ? formToProfileUpdate(pending) : {};
-    const { data, error } = await supabase
-      .from("candidate_profiles")
-      .select(PROFILE_COLUMNS)
-      .eq("user_id", user.id)
-      .maybeSingle();
-    if (error) throw error;
+    const { fields } = await getSeekerStorage();
+    const details = pending ? formToProfileUpdate(pending, fields) : {};
+    const data = await fetchCandidateProfile(user.id);
     if (!data) {
       const { error: insertError } = await supabase
         .from("candidate_profiles")
