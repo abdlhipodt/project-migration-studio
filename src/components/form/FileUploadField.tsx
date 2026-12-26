@@ -14,6 +14,8 @@ type Item = {
   id: string;
   name: string;
   url: string;
+  /** The prepared file itself, once it is ready. */
+  blob: Blob | null;
   isImage: boolean;
   originalSize: number;
   finalSize: number;
@@ -27,10 +29,14 @@ type Item = {
   missing: boolean;
 };
 
+/** A checked and prepared file, ready to be uploaded when the form is sent. */
+export type PreparedFile = { id: string; name: string; blob: Blob };
+
 /**
  * Picks, checks and prepares private documents. Files stay in the browser: previews are
  * in-memory, and with `draft` the prepared file is kept in the device draft so it can be
- * restored. Private storage is connected in the backend stage.
+ * restored. The field never uploads by itself: it reports the prepared files through
+ * `onFilesChange`, and the form sends them to private storage when it is submitted.
  */
 export function FileUploadField({
   kind,
@@ -39,6 +45,8 @@ export function FileUploadField({
   multiple = false,
   draft,
   onCountChange,
+  onFilesChange,
+  uploadsOnSubmit = false,
 }: {
   kind: UploadKind;
   label: string;
@@ -47,6 +55,10 @@ export function FileUploadField({
   /** Keeps the files of this field with the form's draft. */
   draft?: { formId: string; slot: string };
   onCountChange?: (count: number) => void;
+  /** Prepared files of this field, and whether any file is still being prepared. */
+  onFilesChange?: (files: PreparedFile[], busy: boolean) => void;
+  /** True when the form uploads these files to the account on submit. */
+  uploadsOnSubmit?: boolean;
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -58,6 +70,21 @@ export function FileUploadField({
   useEffect(() => {
     onCountChange?.(items.length);
   }, [items.length, onCountChange]);
+
+  const report = useRef(onFilesChange);
+  useEffect(() => {
+    report.current = onFilesChange;
+  });
+  useEffect(() => {
+    const ready: PreparedFile[] = [];
+    for (const item of items) {
+      if (item.ready && item.blob) ready.push({ id: item.id, name: item.name, blob: item.blob });
+    }
+    report.current?.(
+      ready,
+      items.some((item) => !item.ready),
+    );
+  }, [items]);
 
   // Release in-memory previews when the field goes away.
   useEffect(() => {
@@ -81,6 +108,7 @@ export function FileUploadField({
             id: file.id,
             name: file.name,
             url,
+            blob: file.blob,
             isImage: isImageType(file.type),
             originalSize: file.originalSize,
             finalSize: file.finalSize,
@@ -157,6 +185,7 @@ export function FileUploadField({
           id: itemId,
           name: file.name,
           url: initialUrl,
+          blob: null,
           isImage: isImageType(file.type),
           originalSize: file.size,
           finalSize: file.size,
@@ -179,6 +208,7 @@ export function FileUploadField({
         }
         patch(itemId, {
           url,
+          blob: result.blob,
           finalSize: result.blob.size,
           optimized: result.optimized,
           aboveTarget: result.aboveTarget,
@@ -187,7 +217,7 @@ export function FileUploadField({
         });
         await store(itemId, file, result.blob, result);
       } catch {
-        patch(itemId, { progress: 100, ready: true });
+        patch(itemId, { blob: file, progress: 100, ready: true });
         await store(itemId, file, file, {});
       }
     }
@@ -274,7 +304,8 @@ export function FileUploadField({
                     {item.aboveTarget ? "، أكبر من المستهدف حفاظًا على الوضوح" : ""}
                     {item.stored === "saved" ? (
                       <span className="block text-teal-strong">
-                        محفوظ مع المسودة على هذا الجهاز.
+                        محفوظ مع المسودة على هذا الجهاز
+                        {uploadsOnSubmit ? "، ويُرفع إلى حسابك الخاص عند إنهاء التسجيل." : "."}
                       </span>
                     ) : null}
                     {item.stored === "failed" ? (

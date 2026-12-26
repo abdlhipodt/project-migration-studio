@@ -58,7 +58,7 @@ export const DOCUMENT_KINDS = [
     upload: "certificate",
     single: false,
   },
-  { id: "photo", label: "الصورة الشخصية", upload: "avatar", single: true },
+  { id: "avatar", label: "الصورة الشخصية", upload: "avatar", single: true },
 ] as const;
 
 export type DocumentKindId = (typeof DOCUMENT_KINDS)[number]["id"];
