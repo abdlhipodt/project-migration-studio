@@ -8,6 +8,7 @@ import {
   signUpSeeker,
   type SeekerRegistrationValues,
 } from "@/lib/seeker-registration";
+import { resetSeekerStorage } from "@/lib/seeker-storage";
 import { getSupabaseClient } from "@/lib/supabase";
 
 vi.mock("@/lib/supabase", () => ({ getSupabaseClient: vi.fn() }));
@@ -26,6 +27,11 @@ const values: SeekerRegistrationValues = {
   fields: "المالية",
   workPlace: "حضوري",
   bio: "",
+  institution: "جامعة عدن",
+  qualification: "",
+  workType: "دوام كامل",
+  salary: "",
+  relocation: "نعم",
 };
 
 const savedRow = {
@@ -41,6 +47,11 @@ const savedRow = {
   desired_field: null,
   desired_location: null,
   bio: null,
+  institution: null,
+  qualification: null,
+  work_type: null,
+  expected_salary: null,
+  willing_to_relocate: null,
 };
 
 /** A stand-in client that records every write per table. */
@@ -78,7 +89,10 @@ function fakeClient(rows: { profile: unknown; candidate: unknown }) {
 const newUser = (metadata: Record<string, unknown>) =>
   ({ id: "user-1", user_metadata: metadata }) as unknown as User;
 
-beforeEach(() => vi.mocked(getSupabaseClient).mockReset());
+beforeEach(() => {
+  vi.mocked(getSupabaseClient).mockReset();
+  resetSeekerStorage({ fields: true, documents: true });
+});
 
 describe("five-step job seeker registration", () => {
   it("creates the account as a job seeker and never sends the password as profile data", async () => {
@@ -128,6 +142,11 @@ describe("five-step job seeker registration", () => {
       desired_field: "المالية",
       desired_location: "حضوري",
       bio: null,
+      institution: "جامعة عدن",
+      qualification: null,
+      work_type: "دوام كامل",
+      expected_salary: null,
+      willing_to_relocate: "نعم",
     });
     expect(updateUser).toHaveBeenCalledWith({ data: { candidate_profile: null } });
   });

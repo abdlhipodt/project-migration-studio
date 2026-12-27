@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { profileCompletion, statusLabel, type CandidateProfile } from "@/lib/seeker-data";
+import { resetSeekerStorage } from "@/lib/seeker-storage";
 
 vi.mock("@/lib/supabase", () => ({ getSupabaseClient: vi.fn() }));
 
@@ -17,11 +18,18 @@ const empty: CandidateProfile = {
   desired_field: null,
   desired_location: null,
   bio: null,
+  institution: null,
+  qualification: null,
+  work_type: null,
+  expected_salary: null,
+  willing_to_relocate: null,
 };
+
+beforeEach(() => resetSeekerStorage({ fields: true, documents: true }));
 
 describe("seeker dashboard data", () => {
   it("counts only real filled profile fields, so an empty record is 0%", () => {
-    expect(profileCompletion(empty)).toEqual({ filled: 0, total: 10, percent: 0 });
+    expect(profileCompletion(empty)).toEqual({ filled: 0, total: 15, percent: 0 });
     expect(profileCompletion({ ...empty, city: "  ", skills: [] }).filled).toBe(0);
     expect(
       profileCompletion({
@@ -30,7 +38,7 @@ describe("seeker dashboard data", () => {
         education: "بكالوريوس",
         skills: ["محاسبة"],
       }),
-    ).toEqual({ filled: 3, total: 10, percent: 30 });
+    ).toEqual({ filled: 3, total: 15, percent: 20 });
   });
 
   it("shows a stored status the app does not know as stored, without guessing", () => {

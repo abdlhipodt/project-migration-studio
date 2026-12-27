@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useCandidateProfile } from "@/components/dashboard/useSeekerData";
@@ -18,6 +18,13 @@ import {
 } from "@/lib/domain";
 import { profileCompletion } from "@/lib/seeker-data";
 import {
+  REGISTRATION_DRAFT_ID,
+  REGISTRATION_SLOTS,
+  uploadPendingDraftDocuments,
+  type PendingDocument,
+  type RegistrationSlot,
+} from "@/lib/seeker-documents";
+import {
   RegistrationError,
   saveRegistrationForAccount,
   signUpSeeker,
@@ -25,7 +32,7 @@ import {
 import { isValidEmail, MESSAGES, type FieldRule } from "@/lib/validation";
 
 import { ChoiceField, FieldGrid, SelectField, TextAreaField, TextField } from "./fields";
-import { FileUploadField } from "./FileUploadField";
+import { FileUploadField, type PreparedFile } from "./FileUploadField";
 import { SteppedForm, useSteppedForm } from "./SteppedForm";
 
 const STEPS = [
@@ -59,9 +66,11 @@ const INITIAL = {
 
 type Key = keyof typeof INITIAL;
 
-const DRAFT_ID = "seeker-registration";
+const DRAFT_ID = REGISTRATION_DRAFT_ID;
 
 const MIN_PASSWORD_LENGTH = 8;
+const UPLOAD_ERROR =
+  "حُفظت بياناتك في حسابك، لكن تعذر رفع المستندات. ملفاتك ما زالت محفوظة على هذا الجهاز، أعد المحاولة.";
 const SUBMIT_ERROR = "تعذر إتمام التسجيل. بياناتك ما زالت محفوظة على هذا الجهاز، حاول مرة أخرى.";
 
 const RULES: Partial<Record<Key, FieldRule>> = {
@@ -98,6 +107,33 @@ export function SeekerRegistrationForm() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmEmail, setConfirmEmail] = useState<string | null>(null);
+  // Prepared files per upload field, including any the device draft could not keep.
+  const prepared = useRef<Partial<Record<RegistrationSlot, { files: PreparedFile[]; busy: boolean }>>>(
+    {},
+  );
+  const collect = (slot: RegistrationSlot) => (files: PreparedFile[], busy: boolean) => {
+    prepared.current[slot] = { files, busy };
+  };
+
+  /** Sends the documents to the account's private storage. The draft keeps them until it succeeds. */
+  const uploadDocuments = async (accountId: string) => {
+    const extra: PendingDocument[] = [];
+    for (const slot of Object.keys(REGISTRATION_SLOTS) as RegistrationSlot[]) {
+      for (const file of prepared.current[slot]?.files ?? []) {
+        extra.push({
+          id: file.id,
+          kind: REGISTRATION_SLOTS[slot],
+          fileName: file.name,
+          file: file.blob,
+        });
+      }
+    }
+    try {
+      await uploadPendingDraftDocuments(accountId, extra);
+    } catch {
+      throw new RegistrationError(UPLOAD_ERROR);
+    }
+  };
 
   // A new account is created from the email, so it is required until someone is signed in.
   const rules = useMemo<Partial<Record<Key, FieldRule>>>(
@@ -112,11 +148,15 @@ export function SeekerRegistrationForm() {
       if (status === "loading") {
         throw new RegistrationError("ما زلنا نتحقق من حالة الدخول. انتظر لحظة ثم أعد المحاولة.");
       }
+      if (Object.values(prepared.current).some((slot) => slot?.busy)) {
+        throw new RegistrationError("ما زال تجهيز بعض الملفات جاريًا. انتظر اكتماله ثم أعد المحاولة.");
+      }
       if (signedIn) {
         if (!user || !profile) {
           throw new RegistrationError(accountError ?? "تعذر قراءة بيانات الحساب. أعد المحاولة.");
         }
         await saveRegistrationForAccount(profile, values);
+        await uploadDocuments(profile.id);
         await refresh();
         await navigate({ to: "/seeker" });
         void queryClient.invalidateQueries({ queryKey: ["candidate-profile", user.id] });
@@ -146,6 +186,7 @@ export function SeekerRegistrationForm() {
         throw new RegistrationError(result.error ?? "تعذر تجهيز بيانات الحساب. أعد المحاولة.");
       }
       await saveRegistrationForAccount(result.profile, values);
+      await uploadDocuments(result.profile.id);
       await navigate({ to: "/seeker" });
       return;
     } catch (cause) {
@@ -181,6 +222,7 @@ export function SeekerRegistrationForm() {
 
   if (
     !busy &&
+    !submitError &&
     signedIn &&
     savedProfile.data &&
     profileCompletion(savedProfile.data).filled > 0
@@ -210,7 +252,8 @@ export function SeekerRegistrationForm() {
         <p className="mt-3 max-w-xl text-muted-foreground">
           إذا لم يكن البريد <span dir="ltr">{confirmEmail}</span> مسجلًا، فستصلك رسالة لتأكيد
           الحساب. افتحها ثم سجّل الدخول، وسيُنشأ ملفك المهني من البيانات التي أدخلتها وتنتقل إلى
-          لوحة حسابك. إذا كان لديك حساب بالفعل، استخدم تسجيل الدخول أو استعادة كلمة المرور.
+          لوحة حسابك، وتُرفع مستنداتك المحفوظة على هذا الجهاز إلى حسابك الخاص عند دخولك منه. إذا
+          كان لديك حساب بالفعل، استخدم تسجيل الدخول أو استعادة كلمة المرور.
         </p>
         <Notice className="mt-6">
           مسودتك ما زالت محفوظة على هذا الجهاز إلى أن تكتمل الخطوة.
@@ -370,19 +413,23 @@ export function SeekerRegistrationForm() {
             تنبيه بجانب أي ملف يتعذر حفظه لتعيد اختياره.
           </p>
           <Notice>
-            رفع المستندات إلى الحساب غير مفعّل بعد: الملفات لا تُرسل عند إنهاء التسجيل وتُحذف مع
-            المسودة، فاحتفظ بنسخها لديك. كذلك لا يُحفظ في الحساب حاليًا: الجامعة أو المعهد، المؤهل
-            العلمي، نوع العمل، الراتب المتوقع والاستعداد للانتقال.
+            {signedIn
+              ? "تُرفع المستندات إلى حسابك الخاص عند إنهاء التسجيل، ولا تُحذف من هذا الجهاز إلا بعد نجاح رفعها."
+              : "تُرفع المستندات إلى حسابك الخاص بعد تأكيد بريدك وتسجيل الدخول من هذا الجهاز، وتبقى محفوظة عليه إلى أن يكتمل رفعها."}
           </Notice>
           <FileUploadField
             kind="cv"
             draft={{ formId: DRAFT_ID, slot: "cv" }}
+            onFilesChange={collect("cv")}
+            uploadsOnSubmit
             label="السيرة الذاتية"
             hint="ملف PDF واحد. لا يُعدَّل ملف PDF حفاظًا على سلامته."
           />
           <FileUploadField
             kind="certificate"
             draft={{ formId: DRAFT_ID, slot: "certificates" }}
+            onFilesChange={collect("certificates")}
+            uploadsOnSubmit
             label="الشهادات العلمية"
             hint="صور أو ملفات PDF. يمكنك اختيار أكثر من ملف."
             multiple
@@ -390,6 +437,8 @@ export function SeekerRegistrationForm() {
           <FileUploadField
             kind="certificate"
             draft={{ formId: DRAFT_ID, slot: "training" }}
+            onFilesChange={collect("training")}
+            uploadsOnSubmit
             label="شهادات الدورات التدريبية"
             hint="صور أو ملفات PDF. يمكنك اختيار أكثر من ملف."
             multiple
@@ -397,6 +446,8 @@ export function SeekerRegistrationForm() {
           <FileUploadField
             kind="avatar"
             draft={{ formId: DRAFT_ID, slot: "avatar" }}
+            onFilesChange={collect("avatar")}
+            uploadsOnSubmit
             label="الصورة الشخصية"
             hint="صورة واحدة واضحة للوجه. تُحوَّل إلى صيغة WebP بحجم مناسب."
           />

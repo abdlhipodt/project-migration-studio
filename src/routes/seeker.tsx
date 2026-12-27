@@ -2,6 +2,7 @@ import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 
 import { AccountDashboardShell } from "@/components/dashboard/AccountDashboardShell";
 import { dashLink, dashLinkActive } from "@/components/dashboard/DashboardShell";
+import { useFinishRegistrationUploads } from "@/components/dashboard/useSeekerData";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/seeker")({
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/seeker")({
 });
 
 function Layout() {
+  useFinishRegistrationUploads();
   return (
     <AccountDashboardShell
       area="حساب الباحث عن عمل"
